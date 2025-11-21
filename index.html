@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shymkent Travel Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            margin: 20px 0;
+            background: white;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="%23999" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>');
+            background-repeat: no-repeat;
+            background-position: 18px center;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 20px;
+            background: #e8e8e8;
+            color: #333;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .filter-btn.active {
+            background: #3eb5a5;
+            color: white;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #d4f1e8 0%, #f5e6d3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .card-badge {
+            background: #fff8e6;
+            color: #8b6914;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .card-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            background: #fff8e6;
+            color: #8b6914;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #ff9800;
+            font-weight: 600;
+        }
+
+        .location {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: #999;
+            text-decoration: none;
+            padding: 8px 20px;
+            transition: color 0.2s;
+        }
+
+        .nav-item:hover {
+            color: #3eb5a5;
+        }
+
+        .nav-item.active {
+            color: #3eb5a5;
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .sos-button {
+            position: fixed;
+            bottom: 90px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #ff5252;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 82, 82, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            z-index: 99;
+        }
+
+        .sos-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(255, 82, 82, 0.5);
+        }
+
+        .sos-button svg {
+            width: 28px;
+            height: 28px;
+            stroke: white;
+            stroke-width: 2.5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ff5252;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .emergency-list {
+            list-style: none;
+        }
+
+        .emergency-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .emergency-item:last-child {
+            border-bottom: none;
+        }
+
+        .emergency-name {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .emergency-phone {
+            color: #3eb5a5;
+            font-size: 18px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            stroke: #ccc;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="page-title">Beautiful Places</h1>
+            <p class="subtitle" id="page-subtitle">Discover the best spots in Shymkent</p>
+        </header>
+
+        <input type="text" class="search-box" id="search-input" placeholder="Search places...">
+
+        <div class="filters" id="filters-container"></div>
+
+        <div id="loading" class="loading">Loading...</div>
+        <div class="grid" id="content-grid"></div>
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <p>No results found</p>
+        </div>
+    </div>
+
+    <button class="sos-button" id="sos-btn" title="Emergency Assistance">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+        </svg>
+    </button>
+
+    <div class="modal" id="sos-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Emergency Contacts</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <ul class="emergency-list">
+                <li class="emergency-item">
+                    <div>
+                        <div class="emergency-name">Police</div>
+                    </div>
+                    <a href="tel:102" class="emergency-phone">102</a>
+                </li>
+                <li class="emergency-item">
+                    <div>
+                        <div class="emergency-name">Ambulance</div>
+                    </div>
+                    <a href="tel:103" class="emergency-phone">103</a>
+                </li>
+                <li class="emergency-item">
+                    <div>
+                        <div class="emergency-name">Fire Department</div>
+                    </div>
+                    <a href="tel:101" class="emergency-phone">101</a>
+                </li>
+                <li class="emergency-item">
+                    <div>
+                        <div class="emergency-name">Gas Emergency</div>
+                    </div>
+                    <a href="tel:104" class="emergency-phone">104</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" data-section="parks">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            <span>Places</span>
+        </a>
+        <a href="#" class="nav-item" data-section="restaurants">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z" />
+            </svg>
+            <span>Food</span>
+        </a>
+        <a href="#" class="nav-item" data-section="pharmacies">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>Health</span>
+        </a>
+        <a href="#" class="nav-item" data-section="saunas">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+            </svg>
+            <span>Wellness</span>
+        </a>
+    </nav>
+
+    <script>
+        const DATA_FILES = {
+            parks: {
+                file: 'parks.json',
+                title: 'Beautiful Places',
+                subtitle: 'Discover the best spots in Shymkent',
+                searchPlaceholder: 'Search places...',
+                icon: '🌳'
+            },
+            restaurants: {
+                file: 'restaurants.json',
+                title: 'Food & Restaurants',
+                subtitle: 'Discover the best dining spots',
+                searchPlaceholder: 'Search restaurants...',
+                icon: '🍽️'
+            },
+            pharmacies: {
+                file: 'pharmacies.json',
+                title: 'Pharmacies',
+                subtitle: 'Find healthcare and medicine',
+                searchPlaceholder: 'Search pharmacies...',
+                icon: '💊'
+            },
+            saunas: {
+                file: 'saunas.json',
+                title: 'Wellness & Spa',
+                subtitle: 'Relax and rejuvenate',
+                searchPlaceholder: 'Search spas...',
+                icon: '✨'
+            }
+        };
+
+        let currentSection = 'parks';
+        let allData = [];
+        let filteredData = [];
+        let activeFilter = 'All';
+
+        // DOM Elements
+        const contentGrid = document.getElementById('content-grid');
+        const filtersContainer = document.getElementById('filters-container');
+        const searchInput = document.getElementById('search-input');
+        const pageTitle = document.getElementById('page-title');
+        const pageSubtitle = document.getElementById('page-subtitle');
+        const loading = document.getElementById('loading');
+        const emptyState = document.getElementById('empty-state');
+        const sosBtn = document.getElementById('sos-btn');
+        const sosModal = document.getElementById('sos-modal');
+        const closeModal = document.getElementById('close-modal');
+
+        // Load data for specific section
+        async function loadData(section) {
+            loading.style.display = 'block';
+            contentGrid.innerHTML = '';
+            emptyState.style.display = 'none';
+
+            const config = DATA_FILES[section];
+            pageTitle.textContent = config.title;
+            pageSubtitle.textContent = config.subtitle;
+            searchInput.placeholder = config.searchPlaceholder;
+
+            try {
+                const response = await fetch(config.file);
+                if (!response.ok) {
+                    throw new Error('File not found');
+                }
+                allData = await response.json();
+                filteredData = [...allData];
+                renderFilters();
+                renderCards();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                allData = [];
+                filteredData = [];
+                renderFilters();
+                renderCards();
+            }
+
+            loading.style.display = 'none';
+        }
+
+        // Extract unique categories from data
+        function getCategories() {
+            const categories = new Set();
+            allData.forEach(item => {
+                if (item.category) {
+                    categories.add(item.category);
+                }
+            });
+            return ['All', ...Array.from(categories)];
+        }
+
+        // Render filter buttons
+        function renderFilters() {
+            const categories = getCategories();
+            filtersContainer.innerHTML = categories.map(category => `
+                <button class="filter-btn ${category === activeFilter ? 'active' : ''}" data-filter="${category}">
+                    ${category}
+                </button>
+            `).join('');
+
+            // Add event listeners
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    activeFilter = e.target.dataset.filter;
+                    filterData();
+                });
+            });
+        }
+
+        // Filter data based on active filter and search
+        function filterData() {
+            const searchTerm = searchInput.value.toLowerCase();
+            
+            filteredData = allData.filter(item => {
+                const matchesFilter = activeFilter === 'All' || item.category === activeFilter;
+                const matchesSearch = item.name.toLowerCase().includes(searchTerm) || 
+                                     item.description.toLowerCase().includes(searchTerm) ||
+                                     (item.tags && item.tags.some(tag => tag.toLowerCase().includes(searchTerm)));
+                return matchesFilter && matchesSearch;
+            });
+
+            renderFilters();
+            renderCards();
+        }
+
+        // Define image mappings
+        const IMAGE_MAPPINGS = {
+            parks: {
+                'Парк Победы': 'photos_for_blankets/парк победа.jpg',
+                'Парк им. Абая': 'photos_for_blankets/абай.jpg',
+                'парк Shym city': 'photos_for_blankets/552ee092d73b5d41a9414365f5387cfb.jpg',
+                'Абай': 'photos_for_blankets/абай.jpg',
+                'Победы': 'photos_for_blankets/парк победа.jpg',
+                'Shym city': 'photos_for_blankets/552ee092d73b5d41a9414365f5387cfb.jpg',
+                'Независимости': 'photos_for_blankets/a43e45090198c48c4fc2cbbc71c7e026.jpg',
+                'Металлургов': 'photos_for_blankets/cdd56b4d4825ae570f455078e8b92dff.jpg',
+                'Мир Шамши': 'photos_for_blankets/e20ea17c80038035513364137950f98a.jpg'
+            },
+            restaurants: {
+                'ресторан': 'photos_for_blankets/арбат.jpg',
+                'кафе': 'photos_for_blankets/арбат.jpg',
+                'Ресторан': 'photos_for_blankets/арбат.jpg',
+                'Кафе': 'photos_for_blankets/арбат.jpg',
+                'суши': 'photos_for_blankets/e20ea17c80038035513364137950f98a.jpg',
+                'пицца': 'photos_for_blankets/cdd56b4d4825ae570f455078e8b92dff.jpg',
+                'паб': 'photos_for_blankets/a43e45090198c48c4fc2cbbc71c7e026.jpg'
+            },
+            pharmacies: {
+                'аптека': 'photos_for_blankets/e20ea17c80038035513364137950f98a.jpg',
+                'Аптека': 'photos_for_blankets/552ee092d73b5d41a9414365f5387cfb.jpg',
+                'Фармация': 'photos_for_blankets/cdd56b4d4825ae570f455078e8b92dff.jpg'
+            },
+            saunas: {
+                'сауна': 'photos_for_blankets/арбат.jpg',
+                'баня': 'photos_for_blankets/абай.jpg',
+                'SPA': 'photos_for_blankets/a43e45090198c48c4fc2cbbc71c7e026.jpg',
+                'Wellness': 'photos_for_blankets/e20ea17c80038035513364137950f98a.jpg'
+            }
+        };
+
+        // Get image for an item based on name and category
+        function getItemImage(item, section) {
+            const mappings = IMAGE_MAPPINGS[section] || {};
+
+            // Check for exact name matches first
+            if (mappings[item.name]) {
+                return mappings[item.name];
+            }
+
+            // Check for partial name matches
+            for (const [key, value] of Object.entries(mappings)) {
+                if (item.name.toLowerCase().includes(key.toLowerCase()) ||
+                    (item.category && item.category.toLowerCase().includes(key.toLowerCase()))) {
+                    return value;
+                }
+            }
+
+            // Use a default photo based on section
+            const defaultPhotos = [
+                'photos_for_blankets/552ee092d73b5d41a9414365f5387cfb.jpg',
+                'photos_for_blankets/абай.jpg',
+                'photos_for_blankets/арбат.jpg',
+                'photos_for_blankets/парк победа.jpg',
+                'photos_for_blankets/a43e45090198c48c4fc2cbbc71c7e026.jpg',
+                'photos_for_blankets/cdd56b4d4825ae570f455078e8b92dff.jpg',
+                'photos_for_blankets/e20ea17c80038035513364137950f98a.jpg',
+                'photos_for_blankets/Шымкент Плаза похож на наш Ташкент Сити Молл с бутиками,кофейнями и большим кинотеатром.jpg'
+            ];
+
+            // Use hash of item id to select a photo consistently
+            let hash = 0;
+            if (item.id) {
+                for (let i = 0; i < item.id.length; i++) {
+                    const char = item.id.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash; // Convert to 32-bit integer
+                }
+            }
+            return defaultPhotos[Math.abs(hash) % defaultPhotos.length];
+        }
+
+        // Render cards
+        function renderCards() {
+            if (filteredData.length === 0) {
+                contentGrid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            const config = DATA_FILES[currentSection];
+
+            contentGrid.innerHTML = filteredData.map(item => {
+                const imageUrl = getItemImage(item, currentSection);
+                return `
+                <div class="card">
+                    <div class="card-image">
+                        <img src="${imageUrl}" alt="${item.name}" style="width:100%; height:200px; object-fit:cover;">
+                    </div>
+                    <div class="card-content">
+                        <div class="card-header">
+                            <h3 class="card-title">${item.name}</h3>
+                            ${item.category ? `<span class="card-badge">${item.category}</span>` : ''}
+                        </div>
+                        <p class="card-description">${item.description}</p>
+                        ${item.tags && item.tags.length > 0 ? `
+                            <div class="card-tags">
+                                ${item.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                        <div class="card-footer">
+                            ${item.rating ? `
+                                <div class="rating">
+                                    <span>⭐</span>
+                                    <span>${item.rating}</span>
+                                </div>
+                            ` : '<div></div>'}
+                            ${item.coordinates ? `
+                                <a href="https://www.google.com/maps/search/?api=1&query=${item.coordinates.lat},${item.coordinates.lng}"
+                                   target="_blank" class="location">View on map</a>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = e.currentTarget.dataset.section;
+                
+                // Update active nav item
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                
+                // Load new section
+                currentSection = section;
+                activeFilter = 'All';
+                searchInput.value = '';
+                loadData(section);
+            });
+        });
+
+        // Search
+        searchInput.addEventListener('input', filterData);
+
+        // SOS Modal
+        sosBtn.addEventListener('click', () => {
+            sosModal.classList.add('active');
+        });
+
+        closeModal.addEventListener('click', () => {
+            sosModal.classList.remove('active');
+        });
+
+        sosModal.addEventListener('click', (e) => {
+            if (e.target === sosModal) {
+                sosModal.classList.remove('active');
+            }
+        });
+
+        // Initial load
+        loadData(currentSection);
+    </script>
+</body>
+</html>
